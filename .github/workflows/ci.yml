@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --features python -- -D warnings
+      - run: cargo test
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      # RUSTSEC-2023-0071 (Marvin) is a timing side channel in RSA *private-key* operations.
+      # This crate only verifies signatures with public keys, so it can't be reached.
+      - run: cargo audit --ignore RUSTSEC-2023-0071
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - name: Build the Rust core and install the package
+        run: pip install ".[dev]" pip-audit
+      - run: pip-audit --skip-editable
+      - name: Tests (bindings, differential Rust vs Python, attack suite, suite-can-fail)
+        run: python -m pytest -q
+      - name: Attack suite report
+        if: always()
+        run: python -m secure_mcp.attacks | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Benchmark (informational)
+        run: python bench/bench_core.py | tee -a "$GITHUB_STEP_SUMMARY"

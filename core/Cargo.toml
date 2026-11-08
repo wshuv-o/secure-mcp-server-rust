@@ -1,0 +1,29 @@
+[package]
+name = "secure_mcp_core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Token verification, per-tool policy and output redaction for an MCP resource server"
+
+[lib]
+name = "secure_mcp_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py310"], optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+ed25519-dalek = "2"
+# Verify-only use: RUSTSEC-2023-0071 (Marvin) is a timing leak in private-key operations, which this crate never performs.
+rsa = "0.9"
+sha2 = { version = "0.10", features = ["oid"] }
+regex = "1"
+toml = "0.8"
+
+[dev-dependencies]
+rand = "0.8"
+
+[features]
+default = []
+python = ["dep:pyo3"]

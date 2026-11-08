@@ -1,0 +1,24 @@
+# Which scopes each tool needs, and what its arguments may contain.
+# Anything not listed here can't be listed or called. Unknown arguments are refused.
+# The server refuses to start if a registered tool has no entry here (and vice versa).
+
+[output]
+# Without this scope, emails and phone numbers are redacted from tool results.
+# Secrets (cloud keys, tokens, private keys) and full card numbers are redacted for everyone.
+pii_scope = "customers:pii"
+
+[tools.search_customers]
+scopes = ["customers:read"]
+args.query = { type = "string", max_len = 100, required = true }
+args.limit = { type = "integer", min = 1, max = 20 }
+
+[tools.get_customer]
+scopes = ["customers:read"]
+args.customer_id = { type = "string", max_len = 6, pattern = "^c_[0-9]{4}$", required = true }
+
+[tools.issue_refund]
+scopes = ["customers:read", "refunds:write"]
+args.customer_id = { type = "string", max_len = 6, pattern = "^c_[0-9]{4}$", required = true }
+# Agents may refund up to $100. Anything larger goes to a human in the billing system.
+args.amount_cents = { type = "integer", min = 1, max = 10000, required = true }
+args.reason = { type = "string", max_len = 200, required = true }

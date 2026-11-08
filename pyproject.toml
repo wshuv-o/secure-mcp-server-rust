@@ -1,0 +1,29 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "secure-mcp"
+version = "0.1.0"
+description = "An MCP server that is safe to put on a network: OAuth 2.1, per-tool policy and output redaction, with a Rust security core"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+    "mcp>=2.3,<3",
+    "cryptography>=44",
+    "httpx>=0.27",
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "maturin>=1.9,<2"]
+
+[tool.maturin]
+manifest-path = "core/Cargo.toml"
+python-source = "python"
+module-name = "secure_mcp._core"
+features = ["python"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,12 @@
+# The redaction tests and the demo data contain *fake* secrets on purpose (AWS's documented example
+# key, made-up tokens). They are allow-listed by path so a real secret anywhere else still fails CI.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Deliberately fake secrets used as redaction and attack fixtures"
+paths = [
+  '''python/secure_mcp/backend\.py''',
+  '''core/src/redact\.rs''',
+  '''tests/test_differential\.py''',
+]
