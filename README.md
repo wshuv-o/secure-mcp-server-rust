@@ -1,4 +1,4 @@
-# secure-mcp
+# secure-mcp-server-rust
 
 An MCP server that is safe to put on a network. Agents reach it with **OAuth 2.1** tokens. Each tool has its own scope and argument rules. Secrets and personal data are stripped from what the tools return. Every decision goes to an audit log. The checks that run on every request (token verification, policy and redaction) live in a **Rust core** called from Python through PyO3.
 
