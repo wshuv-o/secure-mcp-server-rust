@@ -10,3 +10,8 @@ paths = [
   '''core/src/redact\.rs''',
   '''tests/test_differential\.py''',
 ]
+# Not a secret: the generic-api-key rule reads the type annotation `key: Ed25519PrivateKey`
+# (python/secure_mcp/authserver.py) as a key/value pair. Matched exactly so nothing else is excused.
+regexes = [
+  '''^Ed25519PrivateKey$''',
+]
