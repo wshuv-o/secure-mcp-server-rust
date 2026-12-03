@@ -431,6 +431,8 @@ mod tests {
     }
 
     fn sign_rsa(header: Value, payload: Value) -> String {
+        // ed25519-dalek 3 uses signature 3; rsa 0.9 still implements signature 2's Signer.
+        use rsa::signature::Signer as _;
         let input = encode(&header, &payload);
         let sk = rsa::pkcs1v15::SigningKey::<sha2::Sha256>::new(rsa_key().clone());
         format!(
